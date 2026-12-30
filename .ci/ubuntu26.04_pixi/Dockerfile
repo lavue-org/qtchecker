@@ -14,6 +14,7 @@ ENV PIXI_HOME=/opt/pixi
 ENV PATH=/opt/pixi/bin:$PATH
 RUN mkdir -p /opt/pixi && chown tango:tango /opt/pixi
 ENV XDG_RUNTIME_DIR=/tmp/runtime-tango
+RUN mkdir -p -m 700 /tmp/runtime-tango && chown tango:tango /tmp/runtime-tango
 ENV QT_QPA_PLATFORM=offscreen
 USER tango
 WORKDIR /home/tango
