@@ -1,0 +1,82 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 0 22 * *'
+
+jobs:
+
+  flake8_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Install flake8
+        run: pip install flake8
+      - name: Run flake8
+        run: flake8 .
+
+  dpkg_tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [debian13, debian12, debian11, ubuntu26.04, ubuntu26.10, ubuntu24.04]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the docker
+        env:
+          OS: ${{ matrix.os }}
+        run: docker build -t ndts .ci/${OS}_py3
+
+      - name: Run the docker
+        run: docker run --name ndts -d -it -v `pwd`:/home/tango ndts
+
+      - name: Install qtchecker
+        env:
+          OS: ${{ matrix.os }}
+        run: .ci/install.sh ${OS}
+
+      - name: Run the tests
+        run: .ci/run.sh
+
+      - name: Stop the docker
+        if: always()
+        run: |
+             docker exec --user root ndts /bin/bash -c "chown -R 1001 ."
+             docker container stop ndts
+
+  pixi_tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [debian13, ubuntu26.04]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the docker
+        env:
+          OS: ${{ matrix.os }}
+        run: docker build -t ndts .ci/${OS}_pixi
+
+      - name: Run the docker
+        run: docker run --name ndts -d -it -v `pwd`:/home/tango ndts
+
+      - name: Install pixi and qtchecker
+        run: .ci/install_pixi.sh
+
+      - name: Run the tests
+        run: .ci/run_pixi.sh
+
+      - name: Stop the docker
+        if: always()
+        run: |
+             docker exec --user root ndts /bin/bash -c "chown -R 1001 ."
+             docker container stop ndts
