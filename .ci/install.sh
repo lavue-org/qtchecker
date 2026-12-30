@@ -6,9 +6,8 @@ docker exec --user root ndts mkdir -p /tmp/runtime-tango
 docker exec --user root ndts chown tango:tango /tmp/runtime-tango
 docker exec --user root ndts chmod 700 /tmp/runtime-tango
 
-# pip without --break-system-packages and --root-user-action in
-# debian11 and ubuntu22.04
-if [ "$1" = "debian11" ] || [ "$1" = "ubuntu22.04" ]; then
+# pip without --break-system-packages and --root-user-action in debian11
+if [ "$1" = "debian11" ]; then
     docker exec --user root ndts python3 -m pip install . -v --no-deps --no-build-isolation
 else
     docker exec --user root ndts python3 -m pip install . -v --no-deps --no-build-isolation --break-system-packages --root-user-action=ignore
