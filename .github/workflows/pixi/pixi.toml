@@ -7,4 +7,12 @@ version = "1.0.0"
 
 [tasks]
 
+# the versions pinned: a new conda-forge build does not break the
+# scheduled runs without a change in qtchecker
 [dependencies]
+python = "3.13.*"
+pyqt = "5.15.*"
+pytest = ">=8,<10"
+setuptools = ">=61"
+pip = "*"
+wheel = "*"

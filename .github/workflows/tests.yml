@@ -49,7 +49,7 @@ jobs:
       - name: Stop the docker
         if: always()
         run: |
-             docker exec --user root ndts /bin/bash -c "chown -R 1001 ."
+             docker exec --user root ndts chown -R $(id -u):$(id -g) .
              docker container stop ndts
 
   pixi_tests:
@@ -78,5 +78,5 @@ jobs:
       - name: Stop the docker
         if: always()
         run: |
-             docker exec --user root ndts /bin/bash -c "chown -R 1001 ."
+             docker exec --user root ndts chown -R $(id -u):$(id -g) .
              docker container stop ndts
